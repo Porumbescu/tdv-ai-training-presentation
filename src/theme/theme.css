@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-blue: #2E6E9E;
+  --color-brand-blue-deep: #1F4E72;
+  --color-brand-green: #66A80F;
+  --color-surface: #0A1620;
+  --color-surface-elevated: #0F1F2E;
+  --color-surface-raised: #152A3D;
+  --color-text-primary: #F4F7FB;
+  --color-text-muted: #9CB0C2;
+  --color-text-dim: #5E7388;
+  --color-border: #1B2D3F;
+  --color-border-bright: #2A4258;
+  --color-danger: #E5484D;
+  --color-warn: #F1A23C;
+
+  --color-intranet-bg: #FFFFFF;
+  --color-intranet-sidebar: #F4F5FA;
+  --color-intranet-border: #DCDCDC;
+  --color-intranet-text: #1F2937;
+  --color-intranet-text-muted: #6B7280;
+  --color-intranet-tab-bg: #3A35410A;
+  --color-intranet-tab-active: #236092;
+
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
+
+  --radius-soft: 12px;
+  --radius-card: 16px;
+  --radius-pill: 999px;
+
+  --shadow-glow-blue: 0 0 24px rgba(46, 110, 158, 0.45), 0 0 48px rgba(46, 110, 158, 0.18);
+  --shadow-glow-green: 0 0 24px rgba(102, 168, 15, 0.45), 0 0 48px rgba(102, 168, 15, 0.18);
+}
+
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body, #root {
+    height: 100%;
+    margin: 0;
+  }
+
+  body {
+    background: radial-gradient(
+        ellipse at top left,
+        rgba(46, 110, 158, 0.18),
+        transparent 55%
+      ),
+      radial-gradient(
+        ellipse at bottom right,
+        rgba(102, 168, 15, 0.10),
+        transparent 60%
+      ),
+      var(--color-surface);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow: hidden;
+  }
+
+  #root {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(46, 110, 158, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(46, 110, 158, 0.06) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+  }
+}
+
+@layer utilities {
+  .glow-blue { box-shadow: var(--shadow-glow-blue); }
+  .glow-green { box-shadow: var(--shadow-glow-green); }
+  .text-mono { font-family: var(--font-mono); }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+  .scrollbar-none { scrollbar-width: none; }
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}

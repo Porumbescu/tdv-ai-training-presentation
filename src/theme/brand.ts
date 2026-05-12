@@ -1,0 +1,26 @@
+export const brand = {
+  blue: '#2E6E9E',
+  blueDeep: '#1F4E72',
+  blueGlow: 'rgba(46, 110, 158, 0.55)',
+  green: '#66A80F',
+  greenGlow: 'rgba(102, 168, 15, 0.55)',
+  surface: '#0A1620',
+  surfaceElevated: '#0F1F2E',
+  surfaceRaised: '#152A3D',
+  text: '#F4F7FB',
+  textMuted: '#9CB0C2',
+  textDim: '#5E7388',
+  border: '#1B2D3F',
+  borderBright: '#2A4258',
+  danger: '#E5484D',
+  warn: '#F1A23C',
+  intranetBg: '#FFFFFF',
+  intranetSidebar: '#F4F5FA',
+  intranetBorder: '#DCDCDC',
+  intranetText: '#1F2937',
+  intranetTextMuted: '#6B7280',
+  intranetTabBg: '#3A35410A',
+  intranetTabActive: '#236092',
+} as const
+
+export type BrandColor = keyof typeof brand
