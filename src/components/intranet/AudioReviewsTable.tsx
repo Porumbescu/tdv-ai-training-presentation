@@ -25,13 +25,13 @@ export default function AudioReviewsTable({ onOpenReview }: Props) {
     <div className="mt-4 flex flex-col gap-3">
       <div className="flex items-center justify-between">
         <FilterPills value={filter} onChange={setFilter} />
-        <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[var(--color-intranet-border)] text-sm hover:bg-black/5">
+        <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[var(--color-intranet-border)] text-sm hover:bg-[var(--color-intranet-hover)]">
           <Download size={14} />
           Export CSV
         </button>
       </div>
 
-      <div className="rounded-md border border-[var(--color-intranet-border)] bg-white overflow-hidden">
+      <div className="rounded-md border border-[var(--color-intranet-border)] bg-[var(--color-intranet-surface)] overflow-hidden">
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-[var(--color-intranet-text-muted)] text-xs uppercase tracking-wide bg-[var(--color-intranet-sidebar)]">
@@ -94,7 +94,7 @@ function FilterPills({ value, onChange }: { value: Filter; onChange: (v: Filter)
             'px-3 py-1 rounded-pill text-xs',
             value === o.id
               ? 'bg-[var(--color-intranet-tab-active)] text-white font-medium'
-              : 'bg-[var(--color-intranet-tab-bg)] text-[var(--color-intranet-text)] hover:bg-black/10',
+              : 'bg-[var(--color-intranet-tab-bg)] text-[var(--color-intranet-text)] hover:bg-[var(--color-intranet-hover)]',
           )}
         >
           {o.label}

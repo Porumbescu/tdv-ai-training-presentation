@@ -28,6 +28,9 @@ export default function Stage1IntranetMockup({ onReady }: StageProps) {
   const [audioSub, setAudioSub] = useState('reviews')
   const [brokerSub, setBrokerSub] = useState('dashboard')
   const [openReviewId, setOpenReviewId] = useState<string | null>(null)
+  const [focusedFaqId, setFocusedFaqId] = useState<string | null>(null)
+  const [focusedDocId, setFocusedDocId] = useState<string | null>(null)
+  const [dark, setDark] = useState(false)
   const [touched, setTouched] = useState(false)
 
   useEffect(() => {
@@ -37,6 +40,22 @@ export default function Stage1IntranetMockup({ onReady }: StageProps) {
   const handleTop = (id: TopTabId) => {
     setTop(id)
     setOpenReviewId(null)
+    if (id !== 'faq') setFocusedFaqId(null)
+    if (id !== 'docs') setFocusedDocId(null)
+    setTouched(true)
+  }
+
+  const openQuestion = (questionId: string) => {
+    setOpenReviewId(null)
+    setFocusedFaqId(questionId)
+    setTop('faq')
+    setTouched(true)
+  }
+
+  const openDocument = (documentId: string) => {
+    setOpenReviewId(null)
+    setFocusedDocId(documentId)
+    setTop('docs')
     setTouched(true)
   }
 
@@ -45,7 +64,7 @@ export default function Stage1IntranetMockup({ onReady }: StageProps) {
       title="AI Training în intranet"
       caption="Apasă pe taburi ca să vezi fiecare secțiune. Audio AI e exemplul principal, Broker AI e schițat."
     >
-      <IntranetFrame>
+      <IntranetFrame dark={dark} onToggleDark={() => setDark((d) => !d)}>
         <div className="flex flex-col gap-3 relative flex-1 min-h-0">
           <div>
             <div className="text-2xl font-semibold mb-3">AI Training</div>
@@ -102,17 +121,17 @@ export default function Stage1IntranetMockup({ onReady }: StageProps) {
               )}
               {top === 'faq' && (
                 <PanelWrapper key="faq">
-                  <FaqList />
+                  <FaqList focusId={focusedFaqId} />
+                </PanelWrapper>
+              )}
+              {top === 'docs' && (
+                <PanelWrapper key="docs">
+                  <DocumentsList focusId={focusedDocId} />
                 </PanelWrapper>
               )}
               {top === 'stats' && (
                 <PanelWrapper key="stats">
                   <StatisticsPanel />
-                </PanelWrapper>
-              )}
-              {top === 'docs' && (
-                <PanelWrapper key="docs">
-                  <DocumentsList />
                 </PanelWrapper>
               )}
             </AnimatePresence>
@@ -123,6 +142,8 @@ export default function Stage1IntranetMockup({ onReady }: StageProps) {
                   key={openReviewId}
                   reviewId={openReviewId}
                   onClose={() => setOpenReviewId(null)}
+                  onOpenQuestion={openQuestion}
+                  onOpenDocument={openDocument}
                 />
               )}
             </AnimatePresence>

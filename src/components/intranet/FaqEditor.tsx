@@ -20,7 +20,7 @@ export default function FaqEditor({ faq, onCancel, onSave }: Props) {
   }
 
   return (
-    <div className="rounded-md border border-[#236092] bg-white p-4 flex flex-col gap-3">
+    <div className="rounded-md border border-[#236092] bg-[var(--color-intranet-surface)] p-4 flex flex-col gap-3">
       <div>
         <label className="text-xs uppercase tracking-wide text-[var(--color-intranet-text-muted)] block mb-1">
           Întrebare
@@ -73,7 +73,7 @@ export default function FaqEditor({ faq, onCancel, onSave }: Props) {
       <div className="flex justify-end gap-2 mt-1">
         <button
           onClick={onCancel}
-          className="px-3 py-1.5 rounded-md text-sm border border-[var(--color-intranet-border)] hover:bg-black/5"
+          className="px-3 py-1.5 rounded-md text-sm border border-[var(--color-intranet-border)] hover:bg-[var(--color-intranet-hover)]"
         >
           Anulează
         </button>

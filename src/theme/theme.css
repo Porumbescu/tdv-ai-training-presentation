@@ -16,12 +16,15 @@
   --color-warn: #F1A23C;
 
   --color-intranet-bg: #FFFFFF;
+  --color-intranet-surface: #FFFFFF;
   --color-intranet-sidebar: #F4F5FA;
   --color-intranet-border: #DCDCDC;
   --color-intranet-text: #1F2937;
   --color-intranet-text-muted: #6B7280;
   --color-intranet-tab-bg: #3A35410A;
   --color-intranet-tab-active: #236092;
+  --color-intranet-hover: rgba(0, 0, 0, 0.05);
+  --color-intranet-focus: #236092;
 
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
@@ -94,4 +97,29 @@
 @keyframes pulse-soft {
   0%, 100% { opacity: 0.7; }
   50% { opacity: 1; }
+}
+
+/* Dark mode override for the intranet mockup */
+.intranet-frame.dark {
+  --color-intranet-bg: #0F1F2E;
+  --color-intranet-surface: #152A3D;
+  --color-intranet-sidebar: #0B1623;
+  --color-intranet-border: #2A4258;
+  --color-intranet-text: #F4F7FB;
+  --color-intranet-text-muted: #9CB0C2;
+  --color-intranet-tab-bg: rgba(255, 255, 255, 0.06);
+  --color-intranet-tab-active: #3D8BC4;
+  --color-intranet-hover: rgba(255, 255, 255, 0.05);
+  --color-intranet-focus: #3D8BC4;
+}
+
+/* Row focus highlight when navigating from a citation chip */
+@keyframes intranet-focus-pulse {
+  0%   { background-color: rgba(61, 139, 196, 0.18); }
+  100% { background-color: rgba(61, 139, 196, 0); }
+}
+.focus-highlight {
+  animation: intranet-focus-pulse 2.4s ease-out 2;
+  outline: 2px solid var(--color-intranet-focus);
+  outline-offset: -2px;
 }

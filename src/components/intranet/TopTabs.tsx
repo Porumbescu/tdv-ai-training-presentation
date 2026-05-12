@@ -10,7 +10,7 @@ interface Props {
 const TABS: { id: TopTabId; label: string }[] = [
   { id: 'broker', label: 'Broker AI' },
   { id: 'audio', label: 'Audio AI' },
-  { id: 'faq', label: 'FAQ' },
+  { id: 'faq', label: 'Întrebări' },
   { id: 'docs', label: 'Documente' },
   { id: 'stats', label: 'Statistici' },
 ]
@@ -28,7 +28,7 @@ export default function TopTabs({ selected, onSelect }: Props) {
               'px-4 py-1.5 rounded-pill text-sm transition-colors',
               isActive
                 ? 'bg-[var(--color-intranet-tab-active)] text-white font-medium'
-                : 'bg-[var(--color-intranet-tab-bg)] text-[var(--color-intranet-text)] hover:bg-black/10',
+                : 'bg-[var(--color-intranet-tab-bg)] text-[var(--color-intranet-text)] hover:bg-[var(--color-intranet-hover)]',
             )}
           >
             {t.label}

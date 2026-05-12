@@ -10,7 +10,7 @@ export default function AudioDashboard() {
         <StatCard label="În așteptare" value="44" delta="de verificat" accent="neutral" />
       </div>
 
-      <div className="rounded-md border border-[var(--color-intranet-border)] bg-white p-4">
+      <div className="rounded-md border border-[var(--color-intranet-border)] bg-[var(--color-intranet-surface)] p-4">
         <div className="text-sm font-medium text-[var(--color-intranet-text)] mb-2">
           Evoluție notă medie · ultimele 30 de zile
         </div>

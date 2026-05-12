@@ -8,9 +8,11 @@ import { mockDocuments } from '../../data/mockDocuments'
 interface Props {
   reviewId: string
   onClose: () => void
+  onOpenQuestion: (questionId: string) => void
+  onOpenDocument: (documentId: string) => void
 }
 
-export default function AudioReviewDetail({ reviewId, onClose }: Props) {
+export default function AudioReviewDetail({ reviewId, onClose, onOpenQuestion, onOpenDocument }: Props) {
   const review = mockReviews.find((r) => r.id === reviewId)
   const [reviewed, setReviewed] = useState(review?.reviewed ?? false)
   const [comment, setComment] = useState(review?.helpdeskComment ?? '')
@@ -39,7 +41,7 @@ export default function AudioReviewDetail({ reviewId, onClose }: Props) {
         </div>
         <button
           onClick={onClose}
-          className="w-8 h-8 rounded-md flex items-center justify-center hover:bg-black/5"
+          className="w-8 h-8 rounded-md flex items-center justify-center hover:bg-[var(--color-intranet-hover)]"
         >
           <X size={16} />
         </button>
@@ -84,13 +86,15 @@ export default function AudioReviewDetail({ reviewId, onClose }: Props) {
             {citedFaqs.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {citedFaqs.map((f) => (
-                  <span
+                  <button
                     key={f.id}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-pill border border-[#236092] text-[#236092] text-[11px] bg-[#23609210]"
+                    onClick={() => onOpenQuestion(f.id)}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-pill border border-[#236092] text-[#236092] text-[11px] bg-[#23609210] hover:bg-[#23609225] transition-colors cursor-pointer"
+                    title="Vezi întrebarea în tab-ul Întrebări"
                   >
                     <Quote size={11} />
                     {f.question}
-                  </span>
+                  </button>
                 ))}
               </div>
             )}
@@ -103,9 +107,15 @@ export default function AudioReviewDetail({ reviewId, onClose }: Props) {
               </div>
               <ul className="flex flex-col gap-1.5">
                 {citedDocs.map((d) => (
-                  <li key={d.id} className="flex items-center gap-2 text-sm">
-                    <FileText size={14} className="text-[#236092]" />
-                    {d.filename}
+                  <li key={d.id}>
+                    <button
+                      onClick={() => onOpenDocument(d.id)}
+                      className="flex items-center gap-2 text-sm text-[var(--color-intranet-text)] hover:text-[#236092] transition-colors cursor-pointer text-left"
+                      title="Vezi documentul în tab-ul Documente"
+                    >
+                      <FileText size={14} className="text-[#236092]" />
+                      <span className="underline-offset-2 hover:underline">{d.filename}</span>
+                    </button>
                   </li>
                 ))}
               </ul>

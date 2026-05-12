@@ -6,7 +6,7 @@ export default function BrokerConversations() {
       <span className="absolute -top-1 right-0 px-2 py-1 rounded-pill text-[10px] uppercase tracking-wide bg-[#F1A23C20] text-[#A6731F] border border-[#F1A23C40]">
         Schiță
       </span>
-      <div className="rounded-md border border-[var(--color-intranet-border)] bg-white overflow-hidden">
+      <div className="rounded-md border border-[var(--color-intranet-border)] bg-[var(--color-intranet-surface)] overflow-hidden">
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-[var(--color-intranet-text-muted)] text-xs uppercase tracking-wide bg-[var(--color-intranet-sidebar)]">

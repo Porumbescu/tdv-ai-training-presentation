@@ -81,7 +81,7 @@ interface SummaryCardProps {
 
 function SummaryCard({ icon: Icon, label, value, delta }: SummaryCardProps) {
   return (
-    <div className="rounded-md border border-[var(--color-intranet-border)] bg-white p-4 flex gap-3">
+    <div className="rounded-md border border-[var(--color-intranet-border)] bg-[var(--color-intranet-surface)] p-4 flex gap-3">
       <div className="w-10 h-10 rounded-md bg-[#23609210] flex items-center justify-center shrink-0">
         <Icon size={18} className="text-[#236092]" />
       </div>
@@ -106,7 +106,7 @@ interface UsageTableProps {
 
 function UsageTable({ title, rows, total, max, accent }: UsageTableProps) {
   return (
-    <div className="rounded-md border border-[var(--color-intranet-border)] bg-white overflow-hidden">
+    <div className="rounded-md border border-[var(--color-intranet-border)] bg-[var(--color-intranet-surface)] overflow-hidden">
       <div className="px-4 py-3 border-b border-[var(--color-intranet-border)] text-sm font-medium">
         {title}
       </div>
@@ -119,7 +119,7 @@ function UsageTable({ title, rows, total, max, accent }: UsageTableProps) {
             <div key={r.id} className="px-4 py-2.5 flex items-center gap-4 text-sm">
               <div className="flex-1 min-w-0">
                 <div className="truncate">{r.label}</div>
-                <div className="mt-1 h-1.5 rounded-pill bg-black/5 overflow-hidden">
+                <div className="mt-1 h-1.5 rounded-pill bg-[var(--color-intranet-hover)] overflow-hidden">
                   <div
                     className="h-full rounded-pill"
                     style={{ width: `${barWidth}%`, backgroundColor: accent }}
