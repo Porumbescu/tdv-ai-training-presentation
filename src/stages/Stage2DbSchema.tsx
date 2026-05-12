@@ -37,8 +37,8 @@ const TABLES: Table[] = [
     ],
   },
   {
-    id: 'xref_question_ai_models',
-    name: 'xref_question_ai_models',
+    id: 'question_ai_models_xref',
+    name: 'question_ai_models_xref',
     scope: 'junction',
     appearAt: 0.8,
     x: 22, y: 16,
@@ -48,8 +48,8 @@ const TABLES: Table[] = [
     ],
   },
   {
-    id: 'xref_document_ai_models',
-    name: 'xref_document_ai_models',
+    id: 'document_ai_models_xref',
+    name: 'document_ai_models_xref',
     scope: 'junction',
     appearAt: 0.8,
     x: 56, y: 16,
@@ -137,8 +137,8 @@ const TABLES: Table[] = [
     ],
   },
   {
-    id: 'xref_grading_questions',
-    name: 'xref_grading_questions',
+    id: 'grading_questions_xref',
+    name: 'grading_questions_xref',
     scope: 'junction',
     appearAt: 2.0,
     x: 16, y: 86,
@@ -148,8 +148,8 @@ const TABLES: Table[] = [
     ],
   },
   {
-    id: 'xref_grading_documents',
-    name: 'xref_grading_documents',
+    id: 'grading_documents_xref',
+    name: 'grading_documents_xref',
     scope: 'junction',
     appearAt: 2.0,
     x: 42, y: 90,
@@ -182,18 +182,18 @@ interface Relation {
 }
 
 const RELATIONS: Relation[] = [
-  { from: 'xref_question_ai_models', to: 'ai_models', delay: 0.9 },
-  { from: 'xref_question_ai_models', to: 'questions', delay: 0.95 },
-  { from: 'xref_document_ai_models', to: 'ai_models', delay: 1.0 },
-  { from: 'xref_document_ai_models', to: 'documents', delay: 1.05 },
+  { from: 'question_ai_models_xref', to: 'ai_models', delay: 0.9 },
+  { from: 'question_ai_models_xref', to: 'questions', delay: 0.95 },
+  { from: 'document_ai_models_xref', to: 'ai_models', delay: 1.0 },
+  { from: 'document_ai_models_xref', to: 'documents', delay: 1.05 },
   { from: 'broker_conversations', to: 'ai_models', delay: 1.3 },
   { from: 'gradings', to: 'ai_models', delay: 1.7 },
   { from: 'gradings', to: 'audio_transcripts', delay: 1.8, poly: true },
   { from: 'gradings', to: 'broker_conversations', delay: 1.85, poly: true },
-  { from: 'xref_grading_questions', to: 'gradings', delay: 2.1 },
-  { from: 'xref_grading_questions', to: 'questions', delay: 2.15 },
-  { from: 'xref_grading_documents', to: 'gradings', delay: 2.2 },
-  { from: 'xref_grading_documents', to: 'documents', delay: 2.25 },
+  { from: 'grading_questions_xref', to: 'gradings', delay: 2.1 },
+  { from: 'grading_questions_xref', to: 'questions', delay: 2.15 },
+  { from: 'grading_documents_xref', to: 'gradings', delay: 2.2 },
+  { from: 'grading_documents_xref', to: 'documents', delay: 2.25 },
   { from: 'broker_messages', to: 'broker_conversations', delay: 2.1 },
 ]
 
