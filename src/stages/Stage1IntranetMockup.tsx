@@ -131,7 +131,7 @@ export default function Stage1IntranetMockup({ onReady }: StageProps) {
               )}
               {top === 'stats' && (
                 <PanelWrapper key="stats">
-                  <StatisticsPanel />
+                  <StatisticsPanel onOpenQuestion={openQuestion} onOpenDocument={openDocument} />
                 </PanelWrapper>
               )}
             </AnimatePresence>

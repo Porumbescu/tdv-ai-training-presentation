@@ -1,4 +1,4 @@
-import { TrendingUp, MessageCircleQuestion, FileText } from 'lucide-react'
+import { TrendingUp, MessageCircleQuestion, FileText, ChevronRight } from 'lucide-react'
 import { mockFaqs } from '../../data/mockFaqs'
 import { mockDocuments } from '../../data/mockDocuments'
 
@@ -24,7 +24,12 @@ const DOCUMENT_STATS: UsageRow[] = [
   { id: 'doc-3', label: 'Răspunsuri standard helpdesk.pdf', count: 6, avgGrade: 7.8 },
 ]
 
-export default function StatisticsPanel() {
+interface Props {
+  onOpenQuestion: (id: string) => void
+  onOpenDocument: (id: string) => void
+}
+
+export default function StatisticsPanel({ onOpenQuestion, onOpenDocument }: Props) {
   const totalQuestionCitations = QUESTION_STATS.reduce((sum, r) => sum + r.count, 0)
   const totalDocCitations = DOCUMENT_STATS.reduce((sum, r) => sum + r.count, 0)
   const maxQuestion = Math.max(...QUESTION_STATS.map((r) => r.count))
@@ -59,6 +64,7 @@ export default function StatisticsPanel() {
         total={totalQuestionCitations}
         max={maxQuestion}
         accent="#236092"
+        onOpen={onOpenQuestion}
       />
 
       <UsageTable
@@ -67,6 +73,7 @@ export default function StatisticsPanel() {
         total={totalDocCitations}
         max={maxDoc}
         accent="#61A60E"
+        onOpen={onOpenDocument}
       />
     </div>
   )
@@ -102,9 +109,10 @@ interface UsageTableProps {
   total: number
   max: number
   accent: string
+  onOpen: (id: string) => void
 }
 
-function UsageTable({ title, rows, total, max, accent }: UsageTableProps) {
+function UsageTable({ title, rows, total, max, accent, onOpen }: UsageTableProps) {
   return (
     <div className="rounded-md border border-[var(--color-intranet-border)] bg-[var(--color-intranet-surface)] overflow-hidden">
       <div className="px-4 py-3 border-b border-[var(--color-intranet-border)] text-sm font-medium">
@@ -116,9 +124,14 @@ function UsageTable({ title, rows, total, max, accent }: UsageTableProps) {
           const barWidth = max > 0 ? (r.count / max) * 100 : 0
           const gradeColor = r.avgGrade >= 8 ? '#61A60E' : r.avgGrade >= 6 ? '#F1A23C' : '#E5484D'
           return (
-            <div key={r.id} className="px-4 py-2.5 flex items-center gap-4 text-sm">
+            <button
+              key={r.id}
+              onClick={() => onOpen(r.id)}
+              className="group px-4 py-2.5 flex items-center gap-4 text-sm text-left hover:bg-[var(--color-intranet-hover)] transition-colors"
+              title="Deschide în lista de origine"
+            >
               <div className="flex-1 min-w-0">
-                <div className="truncate">{r.label}</div>
+                <div className="truncate group-hover:text-[#236092] transition-colors">{r.label}</div>
                 <div className="mt-1 h-1.5 rounded-pill bg-[var(--color-intranet-hover)] overflow-hidden">
                   <div
                     className="h-full rounded-pill"
@@ -138,12 +151,13 @@ function UsageTable({ title, rows, total, max, accent }: UsageTableProps) {
               >
                 {r.avgGrade.toFixed(1)}
               </span>
-            </div>
+              <ChevronRight size={14} className="text-[var(--color-intranet-text-muted)] opacity-0 group-hover:opacity-100 transition-opacity" />
+            </button>
           )
         })}
       </div>
       <div className="px-4 py-2 border-t border-[var(--color-intranet-border)] text-[11px] text-[var(--color-intranet-text-muted)] bg-[var(--color-intranet-sidebar)]">
-        Nota afișată e media gradings-urilor în care a fost citată
+        Nota afișată e media ratings-urilor în care a fost citată
       </div>
     </div>
   )

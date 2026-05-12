@@ -49,7 +49,7 @@ export const mockReviews: AudioReview[] = [
       'Clientul a întrebat durata procesării retragerilor. Agentul a oferit un interval estimat, dar incorect.',
     grade: 5.4,
     explanation:
-      'Răspunsul a fost incomplet și parțial greșit. Conform FAQ-ului „Ce documente sunt necesare pentru retragere?”, procesarea durează 1-2 zile lucrătoare, nu 3-5. Documentul „Politica de retragere fonduri.pdf” confirmă termenul corect.',
+      'Răspunsul a fost incomplet și parțial greșit. Conform întrebării „Ce documente sunt necesare pentru retragere?”, procesarea durează 1-2 zile lucrătoare, nu 3-5. Documentul „Politica de retragere fonduri.pdf” confirmă termenul corect.',
     citedFaqIds: ['faq-3'],
     citedDocumentIds: ['doc-4'],
     reviewed: false,
