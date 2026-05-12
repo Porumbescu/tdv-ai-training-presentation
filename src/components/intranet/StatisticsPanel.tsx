@@ -127,7 +127,7 @@ function UsageTable({ title, rows, total, max, accent, onOpen }: UsageTableProps
             <button
               key={r.id}
               onClick={() => onOpen(r.id)}
-              className="group px-4 py-2.5 flex items-center gap-4 text-sm text-left hover:bg-[var(--color-intranet-hover)] transition-colors"
+              className="group px-4 py-2.5 flex items-center gap-4 text-sm text-left cursor-pointer hover:bg-[var(--color-intranet-hover)] transition-colors"
               title="Deschide în lista de origine"
             >
               <div className="flex-1 min-w-0">

@@ -99,6 +99,11 @@
   50% { opacity: 1; }
 }
 
+/* Intranet buttons get pointer cursor by default (Tailwind preflight resets to default) */
+.intranet-frame button:not(:disabled) {
+  cursor: pointer;
+}
+
 /* Dark mode override for the intranet mockup */
 .intranet-frame.dark {
   --color-intranet-bg: #0F1F2E;
