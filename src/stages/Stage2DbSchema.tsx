@@ -28,21 +28,42 @@ const TABLES: Table[] = [
     name: 'ai_models',
     scope: 'shared',
     appearAt: 0,
-    x: 38, y: 0,
+    x: 39, y: 0,
     columns: [
       { name: 'id', type: 'uuid', pk: true },
-      { name: 'name', type: 'text' },
       { name: 'code', type: 'text' },
+      { name: 'name', type: 'text' },
       { name: 'system_prompt', type: 'text' },
-      { name: 'created_at', type: 'timestamp' },
     ],
   },
   {
-    id: 'faqs',
-    name: 'faqs',
+    id: 'xref_question_ai_models',
+    name: 'xref_question_ai_models',
+    scope: 'junction',
+    appearAt: 0.8,
+    x: 22, y: 16,
+    columns: [
+      { name: 'question_id', type: 'uuid', fk: true },
+      { name: 'ai_model_id', type: 'uuid', fk: true },
+    ],
+  },
+  {
+    id: 'xref_document_ai_models',
+    name: 'xref_document_ai_models',
+    scope: 'junction',
+    appearAt: 0.8,
+    x: 56, y: 16,
+    columns: [
+      { name: 'document_id', type: 'uuid', fk: true },
+      { name: 'ai_model_id', type: 'uuid', fk: true },
+    ],
+  },
+  {
+    id: 'questions',
+    name: 'questions',
     scope: 'shared',
     appearAt: 0.4,
-    x: 0, y: 24,
+    x: 0, y: 26,
     columns: [
       { name: 'id', type: 'uuid', pk: true },
       { name: 'question', type: 'text' },
@@ -57,37 +78,13 @@ const TABLES: Table[] = [
     name: 'documents',
     scope: 'shared',
     appearAt: 0.4,
-    x: 76, y: 24,
+    x: 78, y: 26,
     columns: [
       { name: 'id', type: 'uuid', pk: true },
       { name: 'filename', type: 'text' },
       { name: 'file_url', type: 'text' },
-      { name: 'file_type', type: 'text' },
-      { name: 'size_bytes', type: 'int' },
       { name: 'uploaded_by', type: 'text' },
       { name: 'uploaded_at', type: 'timestamp' },
-    ],
-  },
-  {
-    id: 'faq_ai_models',
-    name: 'faq_ai_models',
-    scope: 'junction',
-    appearAt: 0.8,
-    x: 22, y: 18,
-    columns: [
-      { name: 'faq_id', type: 'uuid', fk: true },
-      { name: 'ai_model_id', type: 'uuid', fk: true },
-    ],
-  },
-  {
-    id: 'document_ai_models',
-    name: 'document_ai_models',
-    scope: 'junction',
-    appearAt: 0.8,
-    x: 56, y: 18,
-    columns: [
-      { name: 'document_id', type: 'uuid', fk: true },
-      { name: 'ai_model_id', type: 'uuid', fk: true },
     ],
   },
   {
@@ -100,7 +97,6 @@ const TABLES: Table[] = [
       { name: 'id', type: 'uuid', pk: true },
       { name: 'audio_url', type: 'text' },
       { name: 'transcript_text', type: 'text' },
-      { name: 'summary', type: 'text' },
       { name: 'agent_id', type: 'uuid' },
       { name: 'client_id', type: 'uuid' },
       { name: 'duration_seconds', type: 'int' },
@@ -112,22 +108,19 @@ const TABLES: Table[] = [
     name: 'broker_conversations',
     scope: 'broker',
     appearAt: 1.2,
-    x: 75, y: 50,
+    x: 78, y: 50,
     columns: [
       { name: 'id', type: 'uuid', pk: true },
       { name: 'ai_model_id', type: 'uuid', fk: true },
       { name: 'client_id', type: 'uuid' },
-      { name: 'summary', type: 'text' },
-      { name: 'message_count', type: 'int' },
       { name: 'started_at', type: 'timestamp' },
-      { name: 'ended_at', type: 'timestamp' },
     ],
   },
   {
     id: 'gradings',
     name: 'gradings',
     scope: 'shared',
-    appearAt: 1.5,
+    appearAt: 1.6,
     x: 36, y: 48,
     columns: [
       { name: 'id', type: 'uuid', pk: true },
@@ -135,30 +128,42 @@ const TABLES: Table[] = [
       { name: 'target_type', type: 'text', poly: true },
       { name: 'target_id', type: 'uuid', poly: true },
       { name: 'grade', type: 'numeric' },
+      { name: 'summary', type: 'text' },
       { name: 'explanation', type: 'text' },
       { name: 'reviewed', type: 'bool' },
       { name: 'reviewed_by', type: 'text' },
-      { name: 'reviewed_at', type: 'timestamp' },
       { name: 'reviewer_comment', type: 'text' },
+      { name: 'created_at', type: 'timestamp' },
     ],
   },
   {
-    id: 'grading_faq_uses',
-    name: 'grading_faq_uses',
+    id: 'xref_grading_questions',
+    name: 'xref_grading_questions',
     scope: 'junction',
-    appearAt: 1.9,
-    x: 14, y: 86,
+    appearAt: 2.0,
+    x: 16, y: 86,
     columns: [
       { name: 'grading_id', type: 'uuid', fk: true },
-      { name: 'faq_id', type: 'uuid', fk: true },
+      { name: 'question_id', type: 'uuid', fk: true },
+    ],
+  },
+  {
+    id: 'xref_grading_documents',
+    name: 'xref_grading_documents',
+    scope: 'junction',
+    appearAt: 2.0,
+    x: 42, y: 90,
+    columns: [
+      { name: 'grading_id', type: 'uuid', fk: true },
+      { name: 'document_id', type: 'uuid', fk: true },
     ],
   },
   {
     id: 'broker_messages',
     name: 'broker_messages',
     scope: 'broker',
-    appearAt: 1.9,
-    x: 73, y: 82,
+    appearAt: 2.0,
+    x: 78, y: 78,
     columns: [
       { name: 'id', type: 'uuid', pk: true },
       { name: 'conversation_id', type: 'uuid', fk: true },
@@ -177,17 +182,19 @@ interface Relation {
 }
 
 const RELATIONS: Relation[] = [
-  { from: 'faq_ai_models', to: 'ai_models', delay: 0.9 },
-  { from: 'faq_ai_models', to: 'faqs', delay: 0.95 },
-  { from: 'document_ai_models', to: 'ai_models', delay: 1.0 },
-  { from: 'document_ai_models', to: 'documents', delay: 1.05 },
+  { from: 'xref_question_ai_models', to: 'ai_models', delay: 0.9 },
+  { from: 'xref_question_ai_models', to: 'questions', delay: 0.95 },
+  { from: 'xref_document_ai_models', to: 'ai_models', delay: 1.0 },
+  { from: 'xref_document_ai_models', to: 'documents', delay: 1.05 },
   { from: 'broker_conversations', to: 'ai_models', delay: 1.3 },
-  { from: 'gradings', to: 'ai_models', delay: 1.6 },
-  { from: 'gradings', to: 'audio_transcripts', delay: 1.7, poly: true },
-  { from: 'gradings', to: 'broker_conversations', delay: 1.75, poly: true },
-  { from: 'grading_faq_uses', to: 'gradings', delay: 2.0 },
-  { from: 'grading_faq_uses', to: 'faqs', delay: 2.05 },
-  { from: 'broker_messages', to: 'broker_conversations', delay: 2.0 },
+  { from: 'gradings', to: 'ai_models', delay: 1.7 },
+  { from: 'gradings', to: 'audio_transcripts', delay: 1.8, poly: true },
+  { from: 'gradings', to: 'broker_conversations', delay: 1.85, poly: true },
+  { from: 'xref_grading_questions', to: 'gradings', delay: 2.1 },
+  { from: 'xref_grading_questions', to: 'questions', delay: 2.15 },
+  { from: 'xref_grading_documents', to: 'gradings', delay: 2.2 },
+  { from: 'xref_grading_documents', to: 'documents', delay: 2.25 },
+  { from: 'broker_messages', to: 'broker_conversations', delay: 2.1 },
 ]
 
 export default function Stage2DbSchema({ onReady }: StageProps) {
@@ -208,13 +215,13 @@ export default function Stage2DbSchema({ onReady }: StageProps) {
   }, [])
 
   useEffect(() => {
-    const t = setTimeout(() => onReady(true), 2600)
+    const t = setTimeout(() => onReady(true), 2800)
     return () => clearTimeout(t)
   }, [onReady])
 
   const tableCenters: Record<string, { x: number; y: number }> = {}
   TABLES.forEach((t) => {
-    const cardW = t.scope === 'junction' ? 180 : 220
+    const cardW = t.scope === 'junction' ? 190 : 220
     const cardH = 40 + t.columns.length * 22
     tableCenters[t.id] = {
       x: (t.x / 100) * size.w + cardW / 2,
@@ -225,7 +232,7 @@ export default function Stage2DbSchema({ onReady }: StageProps) {
   return (
     <StageShell
       title="Cum arată baza de date"
-      caption="Gradings e generic: orice AI poate fi notat de un reviewer. FAQ și documente sunt comune."
+      caption="Gradings e generic, orice AI primește note de la un reviewer. Questions și documente sunt comune."
     >
       <div ref={containerRef} className="relative flex-1 w-full min-h-0">
         <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox={`0 0 ${size.w} ${size.h}`}>
@@ -265,13 +272,13 @@ function Legend() {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ delay: 2.2, duration: 0.4 }}
+      transition={{ delay: 2.4, duration: 0.4 }}
       className="absolute right-2 top-0 flex flex-col gap-1.5 text-[11px] z-10 bg-surface-elevated/80 border border-border rounded-card px-3 py-2 backdrop-blur"
     >
       <LegendRow color="#2E6E9E" label="comun (broker + audio)" />
       <LegendRow color="#66A80F" label="audio AI" />
       <LegendRow color="#9C5FD0" label="broker AI" />
-      <LegendRow color="#9CB0C2" label="junction" />
+      <LegendRow color="#9CB0C2" label="xref (many to many)" />
       <div className="border-t border-border my-0.5" />
       <LegendRow color="#F1A23C" label="FK polimorfic" dashed />
     </motion.div>
@@ -304,7 +311,7 @@ function scopeColor(scope: Table['scope']): string {
 
 function TableCard({ table }: { table: Table }) {
   const accent = scopeColor(table.scope)
-  const width = table.scope === 'junction' ? 180 : 220
+  const width = table.scope === 'junction' ? 190 : 220
 
   return (
     <motion.div

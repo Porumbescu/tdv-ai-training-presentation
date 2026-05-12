@@ -1,6 +1,6 @@
 import { cn } from '../../lib/cn'
 
-export type TopTabId = 'broker' | 'audio' | 'faq' | 'docs'
+export type TopTabId = 'broker' | 'audio' | 'faq' | 'stats' | 'docs'
 
 interface Props {
   selected: TopTabId
@@ -11,6 +11,7 @@ const TABS: { id: TopTabId; label: string }[] = [
   { id: 'broker', label: 'Broker AI' },
   { id: 'audio', label: 'Audio AI' },
   { id: 'faq', label: 'FAQ' },
+  { id: 'stats', label: 'Statistici' },
   { id: 'docs', label: 'Documente' },
 ]
 

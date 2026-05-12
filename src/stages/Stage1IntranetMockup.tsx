@@ -11,6 +11,7 @@ import BrokerDashboard from '../components/intranet/BrokerDashboard'
 import BrokerConversations from '../components/intranet/BrokerConversations'
 import FaqList from '../components/intranet/FaqList'
 import DocumentsList from '../components/intranet/DocumentsList'
+import StatisticsPanel from '../components/intranet/StatisticsPanel'
 import type { StageProps } from './Stage0Architecture'
 
 const AUDIO_TABS = [
@@ -102,6 +103,11 @@ export default function Stage1IntranetMockup({ onReady }: StageProps) {
               {top === 'faq' && (
                 <PanelWrapper key="faq">
                   <FaqList />
+                </PanelWrapper>
+              )}
+              {top === 'stats' && (
+                <PanelWrapper key="stats">
+                  <StatisticsPanel />
                 </PanelWrapper>
               )}
               {top === 'docs' && (
