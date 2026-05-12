@@ -133,7 +133,7 @@ const TABLES: Table[] = [
     columns: [
       { name: 'id', type: 'uuid', pk: true },
       { name: 'ai_model_id', type: 'uuid', fk: true },
-      { name: 'target_type', type: 'text', poly: true },
+      { name: 'target_type', type: 'rating_target', poly: true },
       { name: 'target_id', type: 'uuid', poly: true },
       { name: 'grade', type: 'numeric' },
       { name: 'summary', type: 'text' },
