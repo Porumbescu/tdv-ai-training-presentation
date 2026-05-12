@@ -100,15 +100,37 @@ const TABLES: Table[] = [
     name: 'audio_transcripts',
     scope: 'audio',
     appearAt: 1.2,
-    x: 4, y: 50,
+    x: 2, y: 50,
     columns: [
       { name: 'id', type: 'uuid', pk: true },
+      { name: 'department', type: 'text' },
+      { name: 'source_path', type: 'text' },
+      { name: 'source_filename', type: 'text' },
+      { name: 'call_started_at', type: 'timestamp' },
+      { name: 'caller_phone_e164', type: 'text' },
       { name: 'audio_url', type: 'text' },
       { name: 'transcript_text', type: 'text' },
       { name: 'agent_id', type: 'uuid' },
       { name: 'client_id', type: 'uuid' },
       { name: 'duration_seconds', type: 'int' },
       { name: 'created_at', type: 'timestamp' },
+    ],
+  },
+  {
+    id: 'audio_processing_jobs',
+    name: 'audio_processing_jobs',
+    scope: 'audio',
+    appearAt: 1.4,
+    x: 22, y: 50,
+    columns: [
+      { name: 'transcript_id', type: 'uuid', pk: true, fk: true },
+      { name: 'status', type: 'text' },
+      { name: 'blob_path', type: 'text' },
+      { name: 'transcript_blob_path', type: 'text' },
+      { name: 'transcription_job_id', type: 'text' },
+      { name: 'attempts', type: 'int' },
+      { name: 'last_error', type: 'text' },
+      { name: 'updated_at', type: 'timestamp' },
     ],
   },
   {
@@ -135,6 +157,7 @@ const TABLES: Table[] = [
       { name: 'ai_model_id', type: 'uuid', fk: true },
       { name: 'target_type', type: 'rating_target', poly: true },
       { name: 'target_id', type: 'uuid', poly: true },
+      { name: 'category', type: 'text' },
       { name: 'grade', type: 'numeric' },
       { name: 'summary', type: 'text' },
       { name: 'explanation', type: 'text' },
@@ -210,6 +233,8 @@ const RELATIONS: Relation[] = [
   { from: 'rating_documents_xref', to: 'documents', delay: 2.25, bias: 'h' },
 
   { from: 'broker_messages', to: 'broker_conversations', delay: 2.0, bias: 'v' },
+
+  { from: 'audio_processing_jobs', to: 'audio_transcripts', delay: 1.5, bias: 'h', fromCol: 'transcript_id', toCol: 'id' },
 ]
 
 interface Rect {
