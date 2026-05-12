@@ -11,8 +11,8 @@ const TABS: { id: TopTabId; label: string }[] = [
   { id: 'broker', label: 'Broker AI' },
   { id: 'audio', label: 'Audio AI' },
   { id: 'faq', label: 'FAQ' },
-  { id: 'stats', label: 'Statistici' },
   { id: 'docs', label: 'Documente' },
+  { id: 'stats', label: 'Statistici' },
 ]
 
 export default function TopTabs({ selected, onSelect }: Props) {

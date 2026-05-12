@@ -25,9 +25,10 @@ interface Table {
 }
 
 const HEADER_H = 30
-const ROW_H = 18
-const CARD_W = 220
-const JUNCTION_W = 190
+const ROW_H = 16
+const CARD_W_PX = 220
+const JUNCTION_W_PX = 190
+const STRAIGHT_THRESHOLD = 15
 
 const TABLES: Table[] = [
   {
@@ -35,7 +36,7 @@ const TABLES: Table[] = [
     name: 'ai_models',
     scope: 'shared',
     appearAt: 0,
-    x: 39, y: 1,
+    x: 44, y: 1,
     columns: [
       { name: 'id', type: 'uuid', pk: true },
       { name: 'code', type: 'text' },
@@ -48,7 +49,7 @@ const TABLES: Table[] = [
     name: 'question_ai_models_xref',
     scope: 'junction',
     appearAt: 0.8,
-    x: 15, y: 18,
+    x: 22, y: 17,
     columns: [
       { name: 'question_id', type: 'uuid', fk: true },
       { name: 'ai_model_id', type: 'uuid', fk: true },
@@ -59,7 +60,7 @@ const TABLES: Table[] = [
     name: 'document_ai_models_xref',
     scope: 'junction',
     appearAt: 0.8,
-    x: 62, y: 18,
+    x: 66, y: 17,
     columns: [
       { name: 'document_id', type: 'uuid', fk: true },
       { name: 'ai_model_id', type: 'uuid', fk: true },
@@ -70,7 +71,7 @@ const TABLES: Table[] = [
     name: 'questions',
     scope: 'shared',
     appearAt: 0.4,
-    x: 0, y: 32,
+    x: 4, y: 29,
     columns: [
       { name: 'id', type: 'uuid', pk: true },
       { name: 'question', type: 'text' },
@@ -85,7 +86,7 @@ const TABLES: Table[] = [
     name: 'documents',
     scope: 'shared',
     appearAt: 0.4,
-    x: 78, y: 32,
+    x: 82, y: 29,
     columns: [
       { name: 'id', type: 'uuid', pk: true },
       { name: 'filename', type: 'text' },
@@ -99,7 +100,7 @@ const TABLES: Table[] = [
     name: 'audio_transcripts',
     scope: 'audio',
     appearAt: 1.2,
-    x: 0, y: 58,
+    x: 4, y: 50,
     columns: [
       { name: 'id', type: 'uuid', pk: true },
       { name: 'audio_url', type: 'text' },
@@ -115,7 +116,7 @@ const TABLES: Table[] = [
     name: 'broker_conversations',
     scope: 'broker',
     appearAt: 1.2,
-    x: 78, y: 58,
+    x: 82, y: 50,
     columns: [
       { name: 'id', type: 'uuid', pk: true },
       { name: 'ai_model_id', type: 'uuid', fk: true },
@@ -128,7 +129,7 @@ const TABLES: Table[] = [
     name: 'gradings',
     scope: 'shared',
     appearAt: 1.6,
-    x: 39, y: 55,
+    x: 44, y: 44,
     columns: [
       { name: 'id', type: 'uuid', pk: true },
       { name: 'ai_model_id', type: 'uuid', fk: true },
@@ -144,11 +145,25 @@ const TABLES: Table[] = [
     ],
   },
   {
+    id: 'broker_messages',
+    name: 'broker_messages',
+    scope: 'broker',
+    appearAt: 2.0,
+    x: 82, y: 68,
+    columns: [
+      { name: 'id', type: 'uuid', pk: true },
+      { name: 'conversation_id', type: 'uuid', fk: true },
+      { name: 'role', type: 'text' },
+      { name: 'content', type: 'text' },
+      { name: 'created_at', type: 'timestamp' },
+    ],
+  },
+  {
     id: 'grading_questions_xref',
     name: 'grading_questions_xref',
     scope: 'junction',
     appearAt: 2.0,
-    x: 8, y: 86,
+    x: 26, y: 86,
     columns: [
       { name: 'grading_id', type: 'uuid', fk: true },
       { name: 'question_id', type: 'uuid', fk: true },
@@ -159,24 +174,10 @@ const TABLES: Table[] = [
     name: 'grading_documents_xref',
     scope: 'junction',
     appearAt: 2.0,
-    x: 52, y: 88,
+    x: 54, y: 86,
     columns: [
       { name: 'grading_id', type: 'uuid', fk: true },
       { name: 'document_id', type: 'uuid', fk: true },
-    ],
-  },
-  {
-    id: 'broker_messages',
-    name: 'broker_messages',
-    scope: 'broker',
-    appearAt: 2.0,
-    x: 78, y: 78,
-    columns: [
-      { name: 'id', type: 'uuid', pk: true },
-      { name: 'conversation_id', type: 'uuid', fk: true },
-      { name: 'role', type: 'text' },
-      { name: 'content', type: 'text' },
-      { name: 'created_at', type: 'timestamp' },
     ],
   },
 ]
@@ -186,24 +187,29 @@ interface Relation {
   to: string
   delay: number
   poly?: boolean
-  // bias forces a specific routing axis: 'h' = horizontal-first, 'v' = vertical-first
   bias?: 'h' | 'v'
+  fromCol?: string
+  toCol?: string
 }
 
 const RELATIONS: Relation[] = [
-  { from: 'question_ai_models_xref', to: 'ai_models', delay: 0.9, bias: 'v' },
-  { from: 'question_ai_models_xref', to: 'questions', delay: 0.95, bias: 'v' },
-  { from: 'document_ai_models_xref', to: 'ai_models', delay: 1.0, bias: 'v' },
-  { from: 'document_ai_models_xref', to: 'documents', delay: 1.05, bias: 'v' },
-  { from: 'broker_conversations', to: 'ai_models', delay: 1.3, bias: 'v' },
-  { from: 'gradings', to: 'ai_models', delay: 1.7, bias: 'v' },
-  { from: 'gradings', to: 'audio_transcripts', delay: 1.8, poly: true, bias: 'h' },
-  { from: 'gradings', to: 'broker_conversations', delay: 1.85, poly: true, bias: 'h' },
+  { from: 'question_ai_models_xref', to: 'ai_models', delay: 0.95, bias: 'v' },
+  { from: 'question_ai_models_xref', to: 'questions', delay: 1.0, bias: 'v' },
+  { from: 'document_ai_models_xref', to: 'ai_models', delay: 1.05, bias: 'v' },
+  { from: 'document_ai_models_xref', to: 'documents', delay: 1.1, bias: 'v' },
+
+  { from: 'gradings', to: 'ai_models', delay: 1.5, bias: 'v' },
+
+  { from: 'gradings', to: 'audio_transcripts', delay: 1.7, poly: true, bias: 'h', fromCol: 'target_id', toCol: 'id' },
+  { from: 'gradings', to: 'broker_conversations', delay: 1.75, poly: true, bias: 'h', fromCol: 'target_id', toCol: 'id' },
+
   { from: 'grading_questions_xref', to: 'gradings', delay: 2.1, bias: 'v' },
-  { from: 'grading_questions_xref', to: 'questions', delay: 2.15, bias: 'v' },
-  { from: 'grading_documents_xref', to: 'gradings', delay: 2.2, bias: 'v' },
-  { from: 'grading_documents_xref', to: 'documents', delay: 2.25, bias: 'v' },
-  { from: 'broker_messages', to: 'broker_conversations', delay: 2.1, bias: 'v' },
+  { from: 'grading_documents_xref', to: 'gradings', delay: 2.15, bias: 'v' },
+
+  { from: 'grading_questions_xref', to: 'questions', delay: 2.2, bias: 'h' },
+  { from: 'grading_documents_xref', to: 'documents', delay: 2.25, bias: 'h' },
+
+  { from: 'broker_messages', to: 'broker_conversations', delay: 2.0, bias: 'v' },
 ]
 
 interface Rect {
@@ -212,44 +218,50 @@ interface Rect {
 }
 
 function getRect(t: Table, size: { w: number; h: number }): Rect {
-  const w = t.scope === 'junction' ? JUNCTION_W : CARD_W
+  const w = t.scope === 'junction' ? JUNCTION_W_PX : CARD_W_PX
   const h = HEADER_H + t.columns.length * ROW_H
   const x = (t.x / 100) * size.w
   const y = (t.y / 100) * size.h
   return { x, y, w, h, cx: x + w / 2, cy: y + h / 2 }
 }
 
-function buildPath(a: Rect, b: Rect, bias: 'h' | 'v' | undefined): string {
+function columnY(table: Table, colName: string): number | undefined {
+  const idx = table.columns.findIndex((c) => c.name === colName)
+  if (idx === -1) return undefined
+  return HEADER_H + idx * ROW_H + ROW_H / 2
+}
+
+interface PathOpts {
+  bias?: 'h' | 'v'
+  aYOff?: number
+  bYOff?: number
+}
+
+function buildPath(a: Rect, b: Rect, opts: PathOpts): string {
+  const aY = opts.aYOff !== undefined ? a.y + opts.aYOff : a.cy
+  const bY = opts.bYOff !== undefined ? b.y + opts.bYOff : b.cy
   const dx = b.cx - a.cx
-  const dy = b.cy - a.cy
-
-  // Same x (vertical straight line)
-  if (Math.abs(dx) < 6) {
-    const aY = dy > 0 ? a.y + a.h : a.y
-    const bY = dy > 0 ? b.y : b.y + b.h
-    return `M ${a.cx},${aY} L ${a.cx},${bY}`
-  }
-  // Same y (horizontal straight line)
-  if (Math.abs(dy) < 6) {
-    const aX = dx > 0 ? a.x + a.w : a.x
-    const bX = dx > 0 ? b.x : b.x + b.w
-    return `M ${aX},${a.cy} L ${bX},${a.cy}`
-  }
-
-  const axis: 'h' | 'v' = bias ?? (Math.abs(dx) >= Math.abs(dy) ? 'h' : 'v')
+  const axis: 'h' | 'v' = opts.bias ?? (Math.abs(dx) >= Math.abs(bY - aY) ? 'h' : 'v')
 
   if (axis === 'h') {
-    // Horizontal-first: exit E or W, bend at midX, then vertical, then enter E or W on target
     const aX = dx > 0 ? a.x + a.w : a.x
     const bX = dx > 0 ? b.x : b.x + b.w
+    if (Math.abs(aY - bY) < STRAIGHT_THRESHOLD) {
+      const y = (aY + bY) / 2
+      return `M ${aX},${y} L ${bX},${y}`
+    }
     const midX = (aX + bX) / 2
-    return `M ${aX},${a.cy} L ${midX},${a.cy} L ${midX},${b.cy} L ${bX},${b.cy}`
+    return `M ${aX},${aY} L ${midX},${aY} L ${midX},${bY} L ${bX},${bY}`
   }
-  // Vertical-first: exit N or S, bend at midY, then horizontal, then enter N or S on target
-  const aY = dy > 0 ? a.y + a.h : a.y
-  const bY = dy > 0 ? b.y : b.y + b.h
-  const midY = (aY + bY) / 2
-  return `M ${a.cx},${aY} L ${a.cx},${midY} L ${b.cx},${midY} L ${b.cx},${bY}`
+
+  const dyEdge = b.cy - a.cy
+  const aEdgeY = dyEdge > 0 ? a.y + a.h : a.y
+  const bEdgeY = dyEdge > 0 ? b.y : b.y + b.h
+  if (Math.abs(a.cx - b.cx) < 6) {
+    return `M ${a.cx},${aEdgeY} L ${a.cx},${bEdgeY}`
+  }
+  const midY = (aEdgeY + bEdgeY) / 2
+  return `M ${a.cx},${aEdgeY} L ${a.cx},${midY} L ${b.cx},${midY} L ${b.cx},${bEdgeY}`
 }
 
 function scopeColor(scope: Scope): string {
@@ -294,8 +306,10 @@ export default function Stage2DbSchema({ onReady }: StageProps) {
   }, [onReady])
 
   const rects: Record<string, Rect> = {}
+  const tablesById: Record<string, Table> = {}
   TABLES.forEach((t) => {
     rects[t.id] = getRect(t, size)
+    tablesById[t.id] = t
   })
 
   return (
@@ -309,24 +323,27 @@ export default function Stage2DbSchema({ onReady }: StageProps) {
             const a = rects[rel.from]
             const b = rects[rel.to]
             if (!a || !b) return null
+            const aTable = tablesById[rel.from]
+            const bTable = tablesById[rel.to]
+            const aYOff = rel.fromCol ? columnY(aTable, rel.fromCol) : undefined
+            const bYOff = rel.toCol ? columnY(bTable, rel.toCol) : undefined
             const stroke = relationColor(rel)
-            const d = buildPath(a, b, rel.bias)
+            const d = buildPath(a, b, { bias: rel.bias, aYOff, bYOff })
             return (
-              <g key={i}>
-                <motion.path
-                  d={d}
-                  fill="none"
-                  stroke={stroke}
-                  strokeWidth={rel.poly ? 2 : 1.5}
-                  strokeOpacity={rel.poly ? 0.85 : 0.55}
-                  strokeDasharray={rel.poly ? '7 4' : '5 4'}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  initial={{ pathLength: 0, opacity: 0 }}
-                  animate={{ pathLength: 1, opacity: 1 }}
-                  transition={{ delay: rel.delay, duration: 0.6 }}
-                />
-              </g>
+              <motion.path
+                key={i}
+                d={d}
+                fill="none"
+                stroke={stroke}
+                strokeWidth={rel.poly ? 2 : 1.5}
+                strokeOpacity={rel.poly ? 0.85 : 0.6}
+                strokeDasharray={rel.poly ? '8 4' : '5 4'}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                initial={{ pathLength: 0, opacity: 0 }}
+                animate={{ pathLength: 1, opacity: 1 }}
+                transition={{ delay: rel.delay, duration: 0.6 }}
+              />
             )
           })}
         </svg>
@@ -376,7 +393,7 @@ function LegendRow({ color, label, dashed }: { color: string; label: string; das
 
 function TableCard({ table }: { table: Table }) {
   const accent = scopeColor(table.scope)
-  const width = table.scope === 'junction' ? JUNCTION_W : CARD_W
+  const width = table.scope === 'junction' ? JUNCTION_W_PX : CARD_W_PX
 
   return (
     <motion.div
@@ -393,13 +410,17 @@ function TableCard({ table }: { table: Table }) {
     >
       <div
         className="px-3 py-1.5 text-mono text-[11px] font-semibold rounded-t-card"
-        style={{ backgroundColor: `${accent}22`, color: accent }}
+        style={{ backgroundColor: `${accent}22`, color: accent, height: HEADER_H }}
       >
         {table.name}
       </div>
-      <div className="px-3 py-1.5 flex flex-col gap-0.5">
+      <div className="px-3 py-1 flex flex-col">
         {table.columns.map((c) => (
-          <div key={c.name} className="flex items-center gap-1.5 text-[11px] font-mono leading-tight">
+          <div
+            key={c.name}
+            className="flex items-center gap-1.5 text-[11px] font-mono"
+            style={{ height: ROW_H }}
+          >
             {c.pk ? (
               <Key size={10} className="text-brand-green shrink-0" />
             ) : c.fk || c.poly ? (
