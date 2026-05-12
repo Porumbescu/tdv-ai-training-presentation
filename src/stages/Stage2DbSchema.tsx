@@ -9,12 +9,13 @@ interface Column {
   type: string
   pk?: boolean
   fk?: boolean
+  poly?: boolean
 }
 
 interface Table {
   id: string
   name: string
-  scope: 'shared' | 'audio' | 'junction'
+  scope: 'shared' | 'audio' | 'broker' | 'junction'
   columns: Column[]
   x: number
   y: number
@@ -41,7 +42,7 @@ const TABLES: Table[] = [
     name: 'faqs',
     scope: 'shared',
     appearAt: 0.4,
-    x: 0, y: 36,
+    x: 0, y: 24,
     columns: [
       { name: 'id', type: 'uuid', pk: true },
       { name: 'question', type: 'text' },
@@ -56,7 +57,7 @@ const TABLES: Table[] = [
     name: 'documents',
     scope: 'shared',
     appearAt: 0.4,
-    x: 75, y: 36,
+    x: 76, y: 24,
     columns: [
       { name: 'id', type: 'uuid', pk: true },
       { name: 'filename', type: 'text' },
@@ -72,7 +73,7 @@ const TABLES: Table[] = [
     name: 'faq_ai_models',
     scope: 'junction',
     appearAt: 0.8,
-    x: 22, y: 22,
+    x: 22, y: 18,
     columns: [
       { name: 'faq_id', type: 'uuid', fk: true },
       { name: 'ai_model_id', type: 'uuid', fk: true },
@@ -83,7 +84,7 @@ const TABLES: Table[] = [
     name: 'document_ai_models',
     scope: 'junction',
     appearAt: 0.8,
-    x: 55, y: 22,
+    x: 56, y: 18,
     columns: [
       { name: 'document_id', type: 'uuid', fk: true },
       { name: 'ai_model_id', type: 'uuid', fk: true },
@@ -94,7 +95,7 @@ const TABLES: Table[] = [
     name: 'audio_transcripts',
     scope: 'audio',
     appearAt: 1.2,
-    x: 55, y: 70,
+    x: 0, y: 50,
     columns: [
       { name: 'id', type: 'uuid', pk: true },
       { name: 'audio_url', type: 'text' },
@@ -107,45 +108,86 @@ const TABLES: Table[] = [
     ],
   },
   {
-    id: 'audio_gradings',
-    name: 'audio_gradings',
-    scope: 'audio',
+    id: 'broker_conversations',
+    name: 'broker_conversations',
+    scope: 'broker',
     appearAt: 1.2,
-    x: 30, y: 70,
+    x: 75, y: 50,
     columns: [
       { name: 'id', type: 'uuid', pk: true },
-      { name: 'transcript_id', type: 'uuid', fk: true },
       { name: 'ai_model_id', type: 'uuid', fk: true },
+      { name: 'client_id', type: 'uuid' },
+      { name: 'summary', type: 'text' },
+      { name: 'message_count', type: 'int' },
+      { name: 'started_at', type: 'timestamp' },
+      { name: 'ended_at', type: 'timestamp' },
+    ],
+  },
+  {
+    id: 'gradings',
+    name: 'gradings',
+    scope: 'shared',
+    appearAt: 1.5,
+    x: 36, y: 48,
+    columns: [
+      { name: 'id', type: 'uuid', pk: true },
+      { name: 'ai_model_id', type: 'uuid', fk: true },
+      { name: 'target_type', type: 'text', poly: true },
+      { name: 'target_id', type: 'uuid', poly: true },
       { name: 'grade', type: 'numeric' },
       { name: 'explanation', type: 'text' },
       { name: 'reviewed', type: 'bool' },
       { name: 'reviewed_by', type: 'text' },
       { name: 'reviewed_at', type: 'timestamp' },
-      { name: 'helpdesk_comment', type: 'text' },
+      { name: 'reviewer_comment', type: 'text' },
     ],
   },
   {
-    id: 'audio_grading_faq_uses',
-    name: 'audio_grading_faq_uses',
+    id: 'grading_faq_uses',
+    name: 'grading_faq_uses',
     scope: 'junction',
-    appearAt: 1.6,
-    x: 5, y: 78,
+    appearAt: 1.9,
+    x: 14, y: 86,
     columns: [
       { name: 'grading_id', type: 'uuid', fk: true },
       { name: 'faq_id', type: 'uuid', fk: true },
     ],
   },
+  {
+    id: 'broker_messages',
+    name: 'broker_messages',
+    scope: 'broker',
+    appearAt: 1.9,
+    x: 73, y: 82,
+    columns: [
+      { name: 'id', type: 'uuid', pk: true },
+      { name: 'conversation_id', type: 'uuid', fk: true },
+      { name: 'role', type: 'text' },
+      { name: 'content', type: 'text' },
+      { name: 'created_at', type: 'timestamp' },
+    ],
+  },
 ]
 
-const RELATIONS: { from: string; to: string; delay: number }[] = [
+interface Relation {
+  from: string
+  to: string
+  delay: number
+  poly?: boolean
+}
+
+const RELATIONS: Relation[] = [
   { from: 'faq_ai_models', to: 'ai_models', delay: 0.9 },
   { from: 'faq_ai_models', to: 'faqs', delay: 0.95 },
   { from: 'document_ai_models', to: 'ai_models', delay: 1.0 },
   { from: 'document_ai_models', to: 'documents', delay: 1.05 },
-  { from: 'audio_gradings', to: 'audio_transcripts', delay: 1.3 },
-  { from: 'audio_gradings', to: 'ai_models', delay: 1.35 },
-  { from: 'audio_grading_faq_uses', to: 'audio_gradings', delay: 1.7 },
-  { from: 'audio_grading_faq_uses', to: 'faqs', delay: 1.75 },
+  { from: 'broker_conversations', to: 'ai_models', delay: 1.3 },
+  { from: 'gradings', to: 'ai_models', delay: 1.6 },
+  { from: 'gradings', to: 'audio_transcripts', delay: 1.7, poly: true },
+  { from: 'gradings', to: 'broker_conversations', delay: 1.75, poly: true },
+  { from: 'grading_faq_uses', to: 'gradings', delay: 2.0 },
+  { from: 'grading_faq_uses', to: 'faqs', delay: 2.05 },
+  { from: 'broker_messages', to: 'broker_conversations', delay: 2.0 },
 ]
 
 export default function Stage2DbSchema({ onReady }: StageProps) {
@@ -166,7 +208,7 @@ export default function Stage2DbSchema({ onReady }: StageProps) {
   }, [])
 
   useEffect(() => {
-    const t = setTimeout(() => onReady(true), 2200)
+    const t = setTimeout(() => onReady(true), 2600)
     return () => clearTimeout(t)
   }, [onReady])
 
@@ -183,7 +225,7 @@ export default function Stage2DbSchema({ onReady }: StageProps) {
   return (
     <StageShell
       title="Cum arată baza de date"
-      caption="Tabelele și relațiile. FAQ și documente sunt comune mai multor AI-uri."
+      caption="Gradings e generic: orice AI poate fi notat de un reviewer. FAQ și documente sunt comune."
     >
       <div ref={containerRef} className="relative flex-1 w-full min-h-0">
         <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox={`0 0 ${size.w} ${size.h}`}>
@@ -191,18 +233,24 @@ export default function Stage2DbSchema({ onReady }: StageProps) {
             const a = tableCenters[rel.from]
             const b = tableCenters[rel.to]
             if (!a || !b) return null
+            const stroke = rel.poly ? '#F1A23C' : '#2E6E9E'
             return (
               <motion.line
                 key={i}
                 x1={a.x} y1={a.y} x2={b.x} y2={b.y}
-                stroke="#2E6E9E" strokeWidth="1.5" strokeOpacity="0.5" strokeDasharray="4 4"
+                stroke={stroke}
+                strokeWidth="1.5"
+                strokeOpacity={rel.poly ? 0.7 : 0.5}
+                strokeDasharray={rel.poly ? '6 3' : '4 4'}
                 initial={{ pathLength: 0, opacity: 0 }}
-                animate={{ pathLength: 1, opacity: 0.6 }}
+                animate={{ pathLength: 1, opacity: rel.poly ? 0.75 : 0.6 }}
                 transition={{ delay: rel.delay, duration: 0.5 }}
               />
             )
           })}
         </svg>
+
+        <Legend />
 
         {TABLES.map((t) => (
           <TableCard key={t.id} table={t} />
@@ -212,9 +260,50 @@ export default function Stage2DbSchema({ onReady }: StageProps) {
   )
 }
 
+function Legend() {
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ delay: 2.2, duration: 0.4 }}
+      className="absolute right-2 top-0 flex flex-col gap-1.5 text-[11px] z-10 bg-surface-elevated/80 border border-border rounded-card px-3 py-2 backdrop-blur"
+    >
+      <LegendRow color="#2E6E9E" label="comun (broker + audio)" />
+      <LegendRow color="#66A80F" label="audio AI" />
+      <LegendRow color="#9C5FD0" label="broker AI" />
+      <LegendRow color="#9CB0C2" label="junction" />
+      <div className="border-t border-border my-0.5" />
+      <LegendRow color="#F1A23C" label="FK polimorfic" dashed />
+    </motion.div>
+  )
+}
+
+function LegendRow({ color, label, dashed }: { color: string; label: string; dashed?: boolean }) {
+  return (
+    <div className="flex items-center gap-2">
+      <span
+        className="w-3 h-3 rounded-sm"
+        style={{
+          backgroundColor: dashed ? 'transparent' : color,
+          border: `1.5px ${dashed ? 'dashed' : 'solid'} ${color}`,
+        }}
+      />
+      <span className="text-text-muted">{label}</span>
+    </div>
+  )
+}
+
+function scopeColor(scope: Table['scope']): string {
+  switch (scope) {
+    case 'shared': return '#2E6E9E'
+    case 'audio': return '#66A80F'
+    case 'broker': return '#9C5FD0'
+    case 'junction': return '#9CB0C2'
+  }
+}
+
 function TableCard({ table }: { table: Table }) {
-  const accent =
-    table.scope === 'shared' ? '#2E6E9E' : table.scope === 'audio' ? '#66A80F' : '#9CB0C2'
+  const accent = scopeColor(table.scope)
   const width = table.scope === 'junction' ? 180 : 220
 
   return (
@@ -241,12 +330,16 @@ function TableCard({ table }: { table: Table }) {
           <div key={c.name} className="flex items-center gap-1.5 text-[11px] font-mono">
             {c.pk ? (
               <Key size={10} className="text-brand-green shrink-0" />
-            ) : c.fk ? (
-              <LinkIcon size={10} className="text-brand-blue shrink-0" />
+            ) : c.fk || c.poly ? (
+              <LinkIcon
+                size={10}
+                className="shrink-0"
+                style={{ color: c.poly ? '#F1A23C' : '#2E6E9E' }}
+              />
             ) : (
               <span className="w-2.5 shrink-0" />
             )}
-            <span className="text-text-primary">{c.name}</span>
+            <span className={c.poly ? 'text-warn' : 'text-text-primary'}>{c.name}</span>
             <span className="text-text-dim ml-auto">{c.type}</span>
           </div>
         ))}
