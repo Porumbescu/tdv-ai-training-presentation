@@ -125,8 +125,8 @@ const TABLES: Table[] = [
     ],
   },
   {
-    id: 'gradings',
-    name: 'gradings',
+    id: 'ratings',
+    name: 'ratings',
     scope: 'shared',
     appearAt: 1.6,
     x: 44, y: 44,
@@ -159,24 +159,24 @@ const TABLES: Table[] = [
     ],
   },
   {
-    id: 'grading_questions_xref',
-    name: 'grading_questions_xref',
+    id: 'rating_questions_xref',
+    name: 'rating_questions_xref',
     scope: 'junction',
     appearAt: 2.0,
     x: 26, y: 86,
     columns: [
-      { name: 'grading_id', type: 'uuid', fk: true },
+      { name: 'rating_id', type: 'uuid', fk: true },
       { name: 'question_id', type: 'uuid', fk: true },
     ],
   },
   {
-    id: 'grading_documents_xref',
-    name: 'grading_documents_xref',
+    id: 'rating_documents_xref',
+    name: 'rating_documents_xref',
     scope: 'junction',
     appearAt: 2.0,
     x: 54, y: 86,
     columns: [
-      { name: 'grading_id', type: 'uuid', fk: true },
+      { name: 'rating_id', type: 'uuid', fk: true },
       { name: 'document_id', type: 'uuid', fk: true },
     ],
   },
@@ -198,16 +198,16 @@ const RELATIONS: Relation[] = [
   { from: 'document_ai_models_xref', to: 'ai_models', delay: 1.05, bias: 'v' },
   { from: 'document_ai_models_xref', to: 'documents', delay: 1.1, bias: 'v' },
 
-  { from: 'gradings', to: 'ai_models', delay: 1.5, bias: 'v' },
+  { from: 'ratings', to: 'ai_models', delay: 1.5, bias: 'v' },
 
-  { from: 'gradings', to: 'audio_transcripts', delay: 1.7, poly: true, bias: 'h', fromCol: 'target_id', toCol: 'id' },
-  { from: 'gradings', to: 'broker_conversations', delay: 1.75, poly: true, bias: 'h', fromCol: 'target_id', toCol: 'id' },
+  { from: 'ratings', to: 'audio_transcripts', delay: 1.7, poly: true, bias: 'h', fromCol: 'target_id', toCol: 'id' },
+  { from: 'ratings', to: 'broker_conversations', delay: 1.75, poly: true, bias: 'h', fromCol: 'target_id', toCol: 'id' },
 
-  { from: 'grading_questions_xref', to: 'gradings', delay: 2.1, bias: 'v' },
-  { from: 'grading_documents_xref', to: 'gradings', delay: 2.15, bias: 'v' },
+  { from: 'rating_questions_xref', to: 'ratings', delay: 2.1, bias: 'v' },
+  { from: 'rating_documents_xref', to: 'ratings', delay: 2.15, bias: 'v' },
 
-  { from: 'grading_questions_xref', to: 'questions', delay: 2.2, bias: 'h' },
-  { from: 'grading_documents_xref', to: 'documents', delay: 2.25, bias: 'h' },
+  { from: 'rating_questions_xref', to: 'questions', delay: 2.2, bias: 'h' },
+  { from: 'rating_documents_xref', to: 'documents', delay: 2.25, bias: 'h' },
 
   { from: 'broker_messages', to: 'broker_conversations', delay: 2.0, bias: 'v' },
 ]
@@ -315,7 +315,7 @@ export default function Stage2DbSchema({ onReady }: StageProps) {
   return (
     <StageShell
       title="Cum arată baza de date"
-      caption="Gradings e generic, orice AI primește note de la un reviewer. Questions și documente sunt comune."
+      caption="Ratings e generic, orice AI primește note de la un reviewer. Questions și documente sunt comune."
     >
       <div ref={containerRef} className="relative flex-1 w-full min-h-0">
         <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox={`0 0 ${size.w} ${size.h}`}>
