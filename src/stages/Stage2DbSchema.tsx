@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
-import { Key, Link as LinkIcon } from 'lucide-react'
+import { Key, Link as LinkIcon, Database } from 'lucide-react'
 import StageShell from '../components/StageShell'
 import type { StageProps } from './Stage0Architecture'
 
@@ -13,197 +13,262 @@ interface Column {
 }
 
 type Scope = 'shared' | 'audio' | 'broker' | 'junction'
+type DbId = 'audio' | 'chat'
 
 interface Table {
   id: string
   name: string
   scope: Scope
+  db: DbId
   columns: Column[]
-  x: number
+  x: number   // % within the DB container
   y: number
   appearAt: number
 }
 
-const HEADER_H = 30
-const ROW_H = 16
-const CARD_W_PX = 220
-const JUNCTION_W_PX = 190
+const HEADER_H = 24
+const ROW_H = 13
+const CARD_W_PX = 165
+const JUNCTION_W_PX = 145
 const STRAIGHT_THRESHOLD = 15
 
-const TABLES: Table[] = [
+// audio_svc DB tables
+const AUDIO_TABLES: Table[] = [
   {
-    id: 'ai_models',
-    name: 'ai_models',
-    scope: 'shared',
-    appearAt: 0,
-    x: 44, y: 1,
+    id: 'audio.ai_models', name: 'ai_models', scope: 'shared', db: 'audio',
+    appearAt: 0, x: 35, y: 1,
     columns: [
       { name: 'id', type: 'uuid', pk: true },
-      { name: 'code', type: 'text' },
-      { name: 'name', type: 'text' },
+      { name: 'code', type: 'varchar(32)' },
+      { name: 'name', type: 'varchar(128)' },
       { name: 'system_prompt', type: 'text' },
     ],
   },
   {
-    id: 'question_ai_models_xref',
-    name: 'question_ai_models_xref',
-    scope: 'junction',
-    appearAt: 0.8,
-    x: 22, y: 17,
+    id: 'audio.question_ai_models_xref', name: 'question_ai_models_xref', scope: 'junction', db: 'audio',
+    appearAt: 0.6, x: 8, y: 15,
     columns: [
       { name: 'question_id', type: 'uuid', fk: true },
       { name: 'ai_model_id', type: 'uuid', fk: true },
     ],
   },
   {
-    id: 'document_ai_models_xref',
-    name: 'document_ai_models_xref',
-    scope: 'junction',
-    appearAt: 0.8,
-    x: 66, y: 17,
+    id: 'audio.document_ai_models_xref', name: 'document_ai_models_xref', scope: 'junction', db: 'audio',
+    appearAt: 0.6, x: 60, y: 15,
     columns: [
       { name: 'document_id', type: 'uuid', fk: true },
       { name: 'ai_model_id', type: 'uuid', fk: true },
     ],
   },
   {
-    id: 'questions',
-    name: 'questions',
-    scope: 'shared',
-    appearAt: 0.4,
-    x: 4, y: 29,
+    id: 'audio.questions', name: 'questions', scope: 'shared', db: 'audio',
+    appearAt: 0.3, x: 0, y: 25,
     columns: [
       { name: 'id', type: 'uuid', pk: true },
       { name: 'question', type: 'text' },
       { name: 'answer', type: 'text' },
       { name: 'active', type: 'bool' },
-      { name: 'created_by', type: 'text' },
+      { name: 'created_by', type: 'varchar(64)' },
       { name: 'created_at', type: 'timestamp' },
     ],
   },
   {
-    id: 'documents',
-    name: 'documents',
-    scope: 'shared',
-    appearAt: 0.4,
-    x: 82, y: 29,
+    id: 'audio.documents', name: 'documents', scope: 'shared', db: 'audio',
+    appearAt: 0.3, x: 70, y: 25,
     columns: [
       { name: 'id', type: 'uuid', pk: true },
-      { name: 'filename', type: 'text' },
-      { name: 'file_url', type: 'text' },
-      { name: 'uploaded_by', type: 'text' },
+      { name: 'filename', type: 'varchar(256)' },
+      { name: 'file_url', type: 'varchar(512)' },
+      { name: 'uploaded_by', type: 'varchar(64)' },
       { name: 'uploaded_at', type: 'timestamp' },
     ],
   },
   {
-    id: 'audio_transcripts',
-    name: 'audio_transcripts',
-    scope: 'audio',
-    appearAt: 1.2,
-    x: 2, y: 50,
+    id: 'audio.audio_transcripts', name: 'audio_transcripts', scope: 'audio', db: 'audio',
+    appearAt: 0.9, x: 0, y: 50,
     columns: [
       { name: 'id', type: 'uuid', pk: true },
-      { name: 'department', type: 'text' },
-      { name: 'source_path', type: 'text' },
-      { name: 'source_filename', type: 'text' },
+      { name: 'department', type: 'varchar(32)' },
+      { name: 'source_path', type: 'varchar(512)' },
+      { name: 'source_filename', type: 'varchar(256)' },
       { name: 'call_started_at', type: 'timestamp' },
-      { name: 'caller_phone_e164', type: 'text' },
-      { name: 'audio_url', type: 'text' },
+      { name: 'caller_phone_e164', type: 'varchar(20)' },
+      { name: 'audio_url', type: 'varchar(512)' },
       { name: 'transcript_text', type: 'text' },
       { name: 'agent_id', type: 'uuid' },
+      { name: 'agent_username', type: 'varchar(64)' },
       { name: 'client_id', type: 'uuid' },
       { name: 'duration_seconds', type: 'int' },
       { name: 'created_at', type: 'timestamp' },
     ],
   },
   {
-    id: 'audio_processing_jobs',
-    name: 'audio_processing_jobs',
-    scope: 'audio',
-    appearAt: 1.4,
-    x: 22, y: 50,
+    id: 'audio.audio_processing_jobs', name: 'audio_processing_jobs', scope: 'audio', db: 'audio',
+    appearAt: 1.1, x: 70, y: 50,
     columns: [
       { name: 'transcript_id', type: 'uuid', pk: true, fk: true },
-      { name: 'status', type: 'text' },
-      { name: 'blob_path', type: 'text' },
-      { name: 'transcript_blob_path', type: 'text' },
-      { name: 'transcription_job_id', type: 'text' },
+      { name: 'status', type: 'varchar(32)' },
+      { name: 'blob_path', type: 'varchar(512)' },
+      { name: 'transcript_blob_path', type: 'varchar(512)' },
+      { name: 'transcription_job_id', type: 'varchar(256)' },
       { name: 'attempts', type: 'int' },
       { name: 'last_error', type: 'text' },
+      { name: 'next_retry_at', type: 'timestamp' },
       { name: 'updated_at', type: 'timestamp' },
     ],
   },
   {
-    id: 'broker_conversations',
-    name: 'broker_conversations',
-    scope: 'broker',
-    appearAt: 1.2,
-    x: 82, y: 50,
+    id: 'audio.ratings', name: 'ratings', scope: 'shared', db: 'audio',
+    appearAt: 1.3, x: 35, y: 46,
     columns: [
       { name: 'id', type: 'uuid', pk: true },
       { name: 'ai_model_id', type: 'uuid', fk: true },
-      { name: 'client_id', type: 'uuid' },
-      { name: 'started_at', type: 'timestamp' },
-    ],
-  },
-  {
-    id: 'ratings',
-    name: 'ratings',
-    scope: 'shared',
-    appearAt: 1.6,
-    x: 44, y: 44,
-    columns: [
-      { name: 'id', type: 'uuid', pk: true },
-      { name: 'ai_model_id', type: 'uuid', fk: true },
-      { name: 'target_type', type: 'rating_target', poly: true },
+      { name: 'target_type', type: "varchar(32)", poly: true },
       { name: 'target_id', type: 'uuid', poly: true },
-      { name: 'category', type: 'text' },
-      { name: 'grade', type: 'numeric' },
+      { name: 'category', type: 'varchar(32)' },
+      { name: 'grade', type: 'numeric(3,2)' },
       { name: 'summary', type: 'text' },
       { name: 'explanation', type: 'text' },
+      { name: 'prompt_version', type: 'varchar(32)' },
+      { name: 'model', type: 'varchar(64)' },
       { name: 'reviewed', type: 'bool' },
-      { name: 'reviewed_by', type: 'text' },
+      { name: 'reviewed_by', type: 'varchar(64)' },
       { name: 'reviewer_comment', type: 'text' },
       { name: 'created_at', type: 'timestamp' },
     ],
   },
   {
-    id: 'broker_messages',
-    name: 'broker_messages',
-    scope: 'broker',
-    appearAt: 2.0,
-    x: 82, y: 68,
-    columns: [
-      { name: 'id', type: 'uuid', pk: true },
-      { name: 'conversation_id', type: 'uuid', fk: true },
-      { name: 'role', type: 'text' },
-      { name: 'content', type: 'text' },
-      { name: 'created_at', type: 'timestamp' },
-    ],
-  },
-  {
-    id: 'rating_questions_xref',
-    name: 'rating_questions_xref',
-    scope: 'junction',
-    appearAt: 2.0,
-    x: 26, y: 86,
+    id: 'audio.rating_questions_xref', name: 'rating_questions_xref', scope: 'junction', db: 'audio',
+    appearAt: 1.6, x: 8, y: 88,
     columns: [
       { name: 'rating_id', type: 'uuid', fk: true },
       { name: 'question_id', type: 'uuid', fk: true },
     ],
   },
   {
-    id: 'rating_documents_xref',
-    name: 'rating_documents_xref',
-    scope: 'junction',
-    appearAt: 2.0,
-    x: 54, y: 86,
+    id: 'audio.rating_documents_xref', name: 'rating_documents_xref', scope: 'junction', db: 'audio',
+    appearAt: 1.6, x: 60, y: 88,
     columns: [
       { name: 'rating_id', type: 'uuid', fk: true },
       { name: 'document_id', type: 'uuid', fk: true },
     ],
   },
 ]
+
+// chat_svc DB tables
+const CHAT_TABLES: Table[] = [
+  {
+    id: 'chat.ai_models', name: 'ai_models', scope: 'shared', db: 'chat',
+    appearAt: 0.1, x: 35, y: 1,
+    columns: [
+      { name: 'id', type: 'uuid', pk: true },
+      { name: 'code', type: 'varchar(32)' },
+      { name: 'name', type: 'varchar(128)' },
+      { name: 'system_prompt', type: 'text' },
+    ],
+  },
+  {
+    id: 'chat.question_ai_models_xref', name: 'question_ai_models_xref', scope: 'junction', db: 'chat',
+    appearAt: 0.7, x: 8, y: 15,
+    columns: [
+      { name: 'question_id', type: 'uuid', fk: true },
+      { name: 'ai_model_id', type: 'uuid', fk: true },
+    ],
+  },
+  {
+    id: 'chat.document_ai_models_xref', name: 'document_ai_models_xref', scope: 'junction', db: 'chat',
+    appearAt: 0.7, x: 60, y: 15,
+    columns: [
+      { name: 'document_id', type: 'uuid', fk: true },
+      { name: 'ai_model_id', type: 'uuid', fk: true },
+    ],
+  },
+  {
+    id: 'chat.questions', name: 'questions', scope: 'shared', db: 'chat',
+    appearAt: 0.4, x: 0, y: 25,
+    columns: [
+      { name: 'id', type: 'uuid', pk: true },
+      { name: 'question', type: 'text' },
+      { name: 'answer', type: 'text' },
+      { name: 'active', type: 'bool' },
+      { name: 'created_by', type: 'varchar(64)' },
+      { name: 'created_at', type: 'timestamp' },
+    ],
+  },
+  {
+    id: 'chat.documents', name: 'documents', scope: 'shared', db: 'chat',
+    appearAt: 0.4, x: 70, y: 25,
+    columns: [
+      { name: 'id', type: 'uuid', pk: true },
+      { name: 'filename', type: 'varchar(256)' },
+      { name: 'file_url', type: 'varchar(512)' },
+      { name: 'uploaded_by', type: 'varchar(64)' },
+      { name: 'uploaded_at', type: 'timestamp' },
+    ],
+  },
+  {
+    id: 'chat.broker_conversations', name: 'broker_conversations', scope: 'broker', db: 'chat',
+    appearAt: 1.0, x: 0, y: 50,
+    columns: [
+      { name: 'id', type: 'uuid', pk: true },
+      { name: 'ai_model_id', type: 'uuid', fk: true },
+      { name: 'client_id', type: 'uuid' },
+      { name: 'session_id', type: 'varchar(128)' },
+      { name: 'started_at', type: 'timestamp' },
+      { name: 'ended_at', type: 'timestamp' },
+    ],
+  },
+  {
+    id: 'chat.broker_messages', name: 'broker_messages', scope: 'broker', db: 'chat',
+    appearAt: 1.2, x: 70, y: 50,
+    columns: [
+      { name: 'id', type: 'uuid', pk: true },
+      { name: 'conversation_id', type: 'uuid', fk: true },
+      { name: 'role', type: 'varchar(16)' },
+      { name: 'content', type: 'text' },
+      { name: 'tool_calls', type: 'jsonb' },
+      { name: 'created_at', type: 'timestamp' },
+    ],
+  },
+  {
+    id: 'chat.ratings', name: 'ratings', scope: 'shared', db: 'chat',
+    appearAt: 1.4, x: 35, y: 46,
+    columns: [
+      { name: 'id', type: 'uuid', pk: true },
+      { name: 'ai_model_id', type: 'uuid', fk: true },
+      { name: 'target_type', type: 'varchar(32)', poly: true },
+      { name: 'target_id', type: 'uuid', poly: true },
+      { name: 'category', type: 'varchar(32)' },
+      { name: 'grade', type: 'numeric(3,2)' },
+      { name: 'summary', type: 'text' },
+      { name: 'explanation', type: 'text' },
+      { name: 'prompt_version', type: 'varchar(32)' },
+      { name: 'model', type: 'varchar(64)' },
+      { name: 'reviewed', type: 'bool' },
+      { name: 'reviewed_by', type: 'varchar(64)' },
+      { name: 'reviewer_comment', type: 'text' },
+      { name: 'created_at', type: 'timestamp' },
+    ],
+  },
+  {
+    id: 'chat.rating_questions_xref', name: 'rating_questions_xref', scope: 'junction', db: 'chat',
+    appearAt: 1.7, x: 8, y: 88,
+    columns: [
+      { name: 'rating_id', type: 'uuid', fk: true },
+      { name: 'question_id', type: 'uuid', fk: true },
+    ],
+  },
+  {
+    id: 'chat.rating_documents_xref', name: 'rating_documents_xref', scope: 'junction', db: 'chat',
+    appearAt: 1.7, x: 60, y: 88,
+    columns: [
+      { name: 'rating_id', type: 'uuid', fk: true },
+      { name: 'document_id', type: 'uuid', fk: true },
+    ],
+  },
+]
+
+const ALL_TABLES = [...AUDIO_TABLES, ...CHAT_TABLES]
 
 interface Relation {
   from: string
@@ -215,26 +280,37 @@ interface Relation {
   toCol?: string
 }
 
-const RELATIONS: Relation[] = [
-  { from: 'question_ai_models_xref', to: 'ai_models', delay: 0.95, bias: 'v' },
-  { from: 'question_ai_models_xref', to: 'questions', delay: 1.0, bias: 'v' },
-  { from: 'document_ai_models_xref', to: 'ai_models', delay: 1.05, bias: 'v' },
-  { from: 'document_ai_models_xref', to: 'documents', delay: 1.1, bias: 'v' },
+// Both DBs have the same relation pattern. We define them once per DB.
+function relationsFor(db: DbId, baseDelay: number, polyTarget: string): Relation[] {
+  const p = (name: string) => `${db}.${name}`
+  return [
+    { from: p('question_ai_models_xref'), to: p('ai_models'), delay: baseDelay + 0.05, bias: 'v' },
+    { from: p('question_ai_models_xref'), to: p('questions'), delay: baseDelay + 0.1, bias: 'v' },
+    { from: p('document_ai_models_xref'), to: p('ai_models'), delay: baseDelay + 0.15, bias: 'v' },
+    { from: p('document_ai_models_xref'), to: p('documents'), delay: baseDelay + 0.2, bias: 'v' },
+    { from: p('ratings'), to: p('ai_models'), delay: baseDelay + 0.4, bias: 'v' },
+    { from: p('ratings'), to: p(polyTarget), delay: baseDelay + 0.5, poly: true, bias: 'h', fromCol: 'target_id', toCol: 'id' },
+    { from: p('rating_questions_xref'), to: p('ratings'), delay: baseDelay + 0.7, bias: 'v' },
+    { from: p('rating_questions_xref'), to: p('questions'), delay: baseDelay + 0.75, bias: 'h' },
+    { from: p('rating_documents_xref'), to: p('ratings'), delay: baseDelay + 0.8, bias: 'v' },
+    { from: p('rating_documents_xref'), to: p('documents'), delay: baseDelay + 0.85, bias: 'h' },
+  ]
+}
 
-  { from: 'ratings', to: 'ai_models', delay: 1.5, bias: 'v' },
+const AUDIO_EXTRA_REL: Relation[] = [
+  { from: 'audio.audio_processing_jobs', to: 'audio.audio_transcripts', delay: 1.3, bias: 'h', fromCol: 'transcript_id', toCol: 'id' },
+]
 
-  { from: 'ratings', to: 'audio_transcripts', delay: 1.7, poly: true, bias: 'h', fromCol: 'target_id', toCol: 'id' },
-  { from: 'ratings', to: 'broker_conversations', delay: 1.75, poly: true, bias: 'h', fromCol: 'target_id', toCol: 'id' },
+const CHAT_EXTRA_REL: Relation[] = [
+  { from: 'chat.broker_messages', to: 'chat.broker_conversations', delay: 1.4, bias: 'h', fromCol: 'conversation_id', toCol: 'id' },
+  { from: 'chat.broker_conversations', to: 'chat.ai_models', delay: 1.3, bias: 'v' },
+]
 
-  { from: 'rating_questions_xref', to: 'ratings', delay: 2.1, bias: 'v' },
-  { from: 'rating_documents_xref', to: 'ratings', delay: 2.15, bias: 'v' },
-
-  { from: 'rating_questions_xref', to: 'questions', delay: 2.2, bias: 'h' },
-  { from: 'rating_documents_xref', to: 'documents', delay: 2.25, bias: 'h' },
-
-  { from: 'broker_messages', to: 'broker_conversations', delay: 2.0, bias: 'v' },
-
-  { from: 'audio_processing_jobs', to: 'audio_transcripts', delay: 1.5, bias: 'h', fromCol: 'transcript_id', toCol: 'id' },
+const ALL_RELATIONS = [
+  ...relationsFor('audio', 1.6, 'audio_transcripts'),
+  ...relationsFor('chat', 1.7, 'broker_conversations'),
+  ...AUDIO_EXTRA_REL,
+  ...CHAT_EXTRA_REL,
 ]
 
 interface Rect {
@@ -242,10 +318,16 @@ interface Rect {
   cx: number; cy: number
 }
 
+// DB container x offsets, in % of the full stage
+const DB_X = { audio: 0, chat: 51 }
+const DB_W = 49 // each DB occupies this much horizontal % of the stage
+
 function getRect(t: Table, size: { w: number; h: number }): Rect {
   const w = t.scope === 'junction' ? JUNCTION_W_PX : CARD_W_PX
   const h = HEADER_H + t.columns.length * ROW_H
-  const x = (t.x / 100) * size.w
+  // table.x is relative to its DB container (0-100); convert to absolute %
+  const absXPct = DB_X[t.db] + (t.x / 100) * DB_W
+  const x = (absXPct / 100) * size.w
   const y = (t.y / 100) * size.h
   return { x, y, w, h, cx: x + w / 2, cy: y + h / 2 }
 }
@@ -300,8 +382,8 @@ function scopeColor(scope: Scope): string {
 
 function relationColor(rel: Relation): string {
   if (rel.poly) return '#F1A23C'
-  const a = TABLES.find((t) => t.id === rel.from)!
-  const b = TABLES.find((t) => t.id === rel.to)!
+  const a = ALL_TABLES.find((t) => t.id === rel.from)!
+  const b = ALL_TABLES.find((t) => t.id === rel.to)!
   const specific = [a.scope, b.scope].find((s) => s === 'audio' || s === 'broker')
   if (specific === 'audio') return '#66A80F'
   if (specific === 'broker') return '#9C5FD0'
@@ -326,25 +408,35 @@ export default function Stage2DbSchema({ onReady }: StageProps) {
   }, [])
 
   useEffect(() => {
-    const t = setTimeout(() => onReady(true), 2800)
+    const t = setTimeout(() => onReady(true), 3000)
     return () => clearTimeout(t)
   }, [onReady])
 
   const rects: Record<string, Rect> = {}
   const tablesById: Record<string, Table> = {}
-  TABLES.forEach((t) => {
+  ALL_TABLES.forEach((t) => {
     rects[t.id] = getRect(t, size)
     tablesById[t.id] = t
   })
 
   return (
     <StageShell
-      title="Cum arată baza de date"
-      caption="Ratings e generic, orice AI primește note de la un reviewer. Questions și documente sunt comune."
+      title="Schema finală — pe servicii"
+      caption="Două baze de date paralele. Tabelele comune au DDL identic, copii separate per serviciu."
     >
       <div ref={containerRef} className="relative flex-1 w-full min-h-0">
+        {/* Vertical divider between DBs */}
+        <div
+          className="absolute top-0 bottom-0 border-l border-dashed border-border-bright/40"
+          style={{ left: `${DB_X.chat - 1}%` }}
+        />
+
+        {/* DB labels */}
+        <DbLabel x={0} db="audio" service="audio_svc" name="tradeville_audio" color="#66A80F" />
+        <DbLabel x={DB_X.chat} db="chat" service="chat_svc" name="tradeville_chat" color="#9C5FD0" />
+
         <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox={`0 0 ${size.w} ${size.h}`}>
-          {RELATIONS.map((rel, i) => {
+          {ALL_RELATIONS.map((rel, i) => {
             const a = rects[rel.from]
             const b = rects[rel.to]
             if (!a || !b) return null
@@ -360,14 +452,14 @@ export default function Stage2DbSchema({ onReady }: StageProps) {
                 d={d}
                 fill="none"
                 stroke={stroke}
-                strokeWidth={rel.poly ? 2 : 1.5}
-                strokeOpacity={rel.poly ? 0.85 : 0.6}
-                strokeDasharray={rel.poly ? '8 4' : '5 4'}
+                strokeWidth={rel.poly ? 1.6 : 1.2}
+                strokeOpacity={rel.poly ? 0.85 : 0.45}
+                strokeDasharray={rel.poly ? '6 3' : '4 3'}
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 initial={{ pathLength: 0, opacity: 0 }}
                 animate={{ pathLength: 1, opacity: 1 }}
-                transition={{ delay: rel.delay, duration: 0.6 }}
+                transition={{ delay: rel.delay, duration: 0.5 }}
               />
             )
           })}
@@ -375,11 +467,31 @@ export default function Stage2DbSchema({ onReady }: StageProps) {
 
         <Legend />
 
-        {TABLES.map((t) => (
+        {ALL_TABLES.map((t) => (
           <TableCard key={t.id} table={t} />
         ))}
       </div>
     </StageShell>
+  )
+}
+
+function DbLabel({ x, db, service, name, color }: { x: number; db: DbId; service: string; name: string; color: string }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: -4 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: db === 'audio' ? 0 : 0.1, duration: 0.4 }}
+      className="absolute top-0 z-10 flex flex-col gap-0.5"
+      style={{ left: `${x + 1}%` }}
+    >
+      <div className="flex items-center gap-2">
+        <Database size={14} style={{ color }} />
+        <span className="text-mono text-[11px] font-semibold" style={{ color }}>
+          {service}
+        </span>
+      </div>
+      <div className="text-mono text-[10px] text-text-dim ml-5">{name}</div>
+    </motion.div>
   )
 }
 
@@ -388,15 +500,15 @@ function Legend() {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ delay: 2.4, duration: 0.4 }}
-      className="absolute right-2 top-0 flex flex-col gap-1.5 text-[11px] z-10 bg-surface-elevated/80 border border-border rounded-card px-3 py-2 backdrop-blur"
+      transition={{ delay: 2.6, duration: 0.4 }}
+      className="absolute right-2 bottom-1 flex flex-col gap-1 text-[10px] z-10 bg-surface-elevated/85 border border-border rounded-card px-2.5 py-1.5 backdrop-blur"
     >
-      <LegendRow color="#2E6E9E" label="comun (broker + audio)" />
-      <LegendRow color="#66A80F" label="audio AI" />
-      <LegendRow color="#9C5FD0" label="broker AI" />
-      <LegendRow color="#9CB0C2" label="xref (many to many)" />
+      <LegendRow color="#2E6E9E" label="shared DDL" />
+      <LegendRow color="#66A80F" label="audio_svc only" />
+      <LegendRow color="#9C5FD0" label="chat_svc only" />
+      <LegendRow color="#9CB0C2" label="xref" />
       <div className="border-t border-border my-0.5" />
-      <LegendRow color="#F1A23C" label="FK polimorfic" dashed />
+      <LegendRow color="#F1A23C" label="poly FK" dashed />
     </motion.div>
   )
 }
@@ -405,7 +517,7 @@ function LegendRow({ color, label, dashed }: { color: string; label: string; das
   return (
     <div className="flex items-center gap-2">
       <span
-        className="w-3 h-3 rounded-sm"
+        className="w-2.5 h-2.5 rounded-sm"
         style={{
           backgroundColor: dashed ? 'transparent' : color,
           border: `1.5px ${dashed ? 'dashed' : 'solid'} ${color}`,
@@ -419,14 +531,15 @@ function LegendRow({ color, label, dashed }: { color: string; label: string; das
 function TableCard({ table }: { table: Table }) {
   const accent = scopeColor(table.scope)
   const width = table.scope === 'junction' ? JUNCTION_W_PX : CARD_W_PX
+  const absXPct = DB_X[table.db] + (table.x / 100) * DB_W
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16, scale: 0.95 }}
+      initial={{ opacity: 0, y: 12, scale: 0.95 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ delay: table.appearAt, type: 'spring', stiffness: 220, damping: 22 }}
       style={{
-        left: `${table.x}%`,
+        left: `${absXPct}%`,
         top: `${table.y}%`,
         width,
         borderColor: accent,
@@ -434,31 +547,31 @@ function TableCard({ table }: { table: Table }) {
       className="absolute rounded-card bg-surface-elevated/95 border backdrop-blur shadow-lg"
     >
       <div
-        className="px-3 py-1.5 text-mono text-[11px] font-semibold rounded-t-card"
+        className="px-2 py-1 text-mono text-[10px] font-semibold rounded-t-card"
         style={{ backgroundColor: `${accent}22`, color: accent, height: HEADER_H }}
       >
         {table.name}
       </div>
-      <div className="px-3 py-1 flex flex-col">
+      <div className="px-2 py-0.5 flex flex-col">
         {table.columns.map((c) => (
           <div
             key={c.name}
-            className="flex items-center gap-1.5 text-[11px] font-mono"
+            className="flex items-center gap-1 text-[9.5px] font-mono leading-none"
             style={{ height: ROW_H }}
           >
             {c.pk ? (
-              <Key size={10} className="text-brand-green shrink-0" />
+              <Key size={8} className="text-brand-green shrink-0" />
             ) : c.fk || c.poly ? (
               <LinkIcon
-                size={10}
+                size={8}
                 className="shrink-0"
                 style={{ color: c.poly ? '#F1A23C' : '#5B8FB5' }}
               />
             ) : (
-              <span className="w-2.5 shrink-0" />
+              <span className="w-2 shrink-0" />
             )}
             <span className={c.poly ? 'text-warn' : 'text-text-primary'}>{c.name}</span>
-            <span className="text-text-dim ml-auto">{c.type}</span>
+            <span className="text-text-dim ml-auto truncate" style={{ maxWidth: 55 }}>{c.type}</span>
           </div>
         ))}
       </div>
